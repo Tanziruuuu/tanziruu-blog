@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tanziruu | Tech Enthusiast, Coder & Writer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #060812;
+      --card: rgba(14, 20, 38, 0.72);
+      --card-hover: rgba(20, 29, 54, 0.85);
+      --border: rgba(56, 189, 248, 0.22);
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #34d399;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Hind Siliguri', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(6, 8, 18, 0.78);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo {
+      font-size: 1.65rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* Buttons */
+    .btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:hover {
+      background: var(--accent);
+      color: #050811;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050811;
+      border: none;
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      color: #050811;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.3);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-danger:hover { background: #f43f5e; color: #fff; }
+
+    /* Layout Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 72px 0 54px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      align-items: center;
+      gap: 40px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--accent-3);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      background: var(--accent-3);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-3);
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-tagline {
+      font-size: 1.25rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .hero-desc {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 560px;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    /* Avatar Frame */
+    .avatar-wrapper {
+      display: flex;
+      justify-content: center;
+    }
+    .avatar-ring {
+      width: 250px;
+      height: 250px;
+      border-radius: 28px;
+      padding: 5px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+      box-shadow: 0 20px 50px rgba(56, 189, 248, 0.22);
+      transform: rotate(2deg);
+      transition: transform 0.35s ease;
+    }
+    .avatar-ring:hover { transform: rotate(0deg) scale(1.03); }
+    .avatar-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      background: #0c1226;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-fallback {
+      font-size: 5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Section Headings */
+    .section {
+      padding: 46px 0;
+    }
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-size: 0.98rem;
+    }
+
+    /* About & Personas Grid */
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+    .persona-icon {
+      font-size: 1.75rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .persona-card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .persona-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Skills Pills */
+    .skills-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .skill-tag {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .skill-level {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+
+    /* Blog Section */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .filter-btn {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 15px;
+      border-radius: 99px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.86rem;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent);
+      color: #050811;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .admin-panel {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 32px;
+      backdrop-filter: blur(16px);
+      display: none;
+    }
+    .admin-panel h3 { margin-bottom: 16px; color: var(--accent); }
+    .form-group { margin-bottom: 14px; }
+    input, textarea, select {
+      width: 100%;
+      background: rgba(6, 8, 18, 0.88);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 150px; resize: vertical; }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+    }
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(14px);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .post-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(129, 140, 248, 0.16);
+      color: var(--accent-2);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .post-card h3 {
+      font-size: 1.24rem;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .post-excerpt {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-line;
+    }
+    .post-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 12px;
+    }
+    .read-link {
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Contact Card */
+    .contact-card {
+      background: linear-gradient(135deg, rgba(14, 20, 38, 0.88), rgba(24, 34, 68, 0.78));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 36px;
+      text-align: center;
+      margin: 30px 0 60px;
+    }
+    .contact-card h2 { font-size: 1.8rem; margin-bottom: 10px; }
+    .contact-card p { color: var(--muted); margin-bottom: 22px; }
+    .email-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(6, 8, 18, 0.85);
+      border: 1px solid var(--accent);
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 12, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-box {
+      background: #0d1326;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 30px;
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 18px; right: 20px;
+      background: none; border: none;
+      color: var(--muted); font-size: 1.6rem;
+      cursor: pointer;
+    }
+    .modal-content {
+      margin-top: 16px;
+      white-space: pre-line;
+      color: #cbd5e1;
+      font-size: 1.02rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 26px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding-top: 44px;
+      }
+      .hero-desc { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .avatar-wrapper { order: -1; }
+      .avatar-ring { width: 190px; height: 190px; }
+      .nav-links a { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Navbar -->
+  <header>
+    <div class="nav-inner">
+      <a href="#" class="logo">tanziruu.</a>
+      <nav class="nav-links">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#blog">Blog</a>
+        <a href="#contact">Contact</a>
+        <button id="auth-btn" class="btn" onclick="openLoginModal()">Admin</button>
+        <button id="logout-btn" class="btn btn-danger" style="display:none;" onclick="logout()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          3rd Year (7th Semester) &bull; Southeast University
+        </div>
+        <h1>Hi, I'm <span>Tanziruu</span></h1>
+        <div class="hero-tagline">Tech Enthusiast &bull; Coder &bull; Problem Solver</div>
+        <p class="hero-desc">
+          স্বাগতম আমার ডিজিটাল স্পেসে। কোডিং, অ্যালগরিদম আর সমস্যা সমাধানের পাশাপাশি সংগীত আর দাবার বোর্ডে আমার নিত্যদিনের বিচরণ। এখানে আমার শেখা, অভিজ্ঞতা আর চিন্তাভাবনাগুলো লিখে রাখি।
+        </p>
+        <div class="hero-actions">
+          <a href="#blog" class="btn btn-primary">ব্লগ পড়ুন &darr;</a>
+          <a href="#contact" class="btn">যোগাযোগ করুন</a>
+        </div>
+      </div>
+
+      <div class="avatar-wrapper">
+        <div class="avatar-ring">
+          <div class="avatar-box" id="avatar-container">
+            <img src="avatar.jpg" alt="Tanziruu" onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='block';" />
+            <div id="avatar-fallback" class="avatar-fallback" style="display:none;">T</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About & Multidimensional Roles -->
+    <section id="about" class="section">
+      <h2 class="section-title">About Me</h2>
+      <p class="section-sub">
+        আমি বর্তমানে <strong>Southeast University</strong>-তে ৩য় বর্ষে (7th Semester) অধ্যয়নরত। প্রযুক্তির নতুন বিষয় শেখা এবং নিজেকে প্রতিদিন একটু একটু করে উন্নত করাই আমার মূল লক্ষ্য।
+      </p>
+
+      <div class="persona-grid">
+        <div class="glass-card persona-card">
+          <span class="persona-icon">&#128187;</span>
+          <h3>Coder</h3>
+          <p>Python, C++ এবং Dart ব্যবহার করে সফটওয়্যার ও লজিক্যাল প্রজেক্ট তৈরি করতে ভালোবাসি।</p>
+        </div>
+        <div class="glass-card persona-card">
+          <span class="persona-icon">&#129513;</span>
+          <h3>Problem Solver</h3>
+          <p>জটিল সমস্যাকে ছোট অংশে ভাগ করে কার্যকরী ও নিখুঁত সমাধান বের করাই আমার নেশা।</p>
+        </div>
+        <div class="glass-card persona-card">
+          <span class="persona-icon">&#127925;</span>
+          <h3>Musician</h3>
+          <p>কোডিংয়ের ব্যস্ততার ফাঁকে সুর ও সংগীত আমার সৃজনশীলতা এবং প্রশান্তির জায়গা।</p>
+        </div>
+        <div class="glass-card persona-card">
+          <span class="persona-icon">&#9822;</span>
+          <h3>Chess Player</h3>
+          <p>দাবার ৬৪ ঘরের কৌশল, ধৈর্য এবং দূরদর্শিতা আমার বাস্তব জীবনের সিদ্ধান্তেও সাহায্য করে।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Skills -->
+    <section id="skills" class="section">
+      <h2 class="section-title">Skills & Tech Stack</h2>
+      <p class="section-sub">যেসব প্রোগ্রামিং ল্যাঙ্গুয়েজ ও স্কিল নিয়ে নিয়মিত কাজ করছি ও শিখছি:</p>
+      <div class="skills-box">
+        <div class="skill-tag">Python <span class="skill-level">Intermediate</span></div>
+        <div class="skill-tag">C++ <span class="skill-level">Intermediate</span></div>
+        <div class="skill-tag">Dart <span class="skill-level">Intermediate</span></div>
+        <div class="skill-tag">Problem Solving <span class="skill-level">Active</span></div>
+        <div class="skill-tag">Data Structures & Logic <span class="skill-level">Learning</span></div>
+        <div class="skill-tag">Chess Strategy <span class="skill-level">Player</span></div>
+        <div class="skill-tag">Music <span class="skill-level">Artist</span></div>
+      </div>
+    </section>
+
+    <!-- Blog Section -->
+    <section id="blog" class="section">
+      <h2 class="section-title">Personal Blog & Notes</h2>
+      <p class="section-sub">টেকনোলজি, কোডিং, ক্যাম্পাস জীবন এবং ব্যক্তিগত ভাবনা</p>
+
+      <!-- Admin Write Post Panel -->
+      <div id="admin-panel" class="admin-panel">
+        <h3>নতুন ব্লগ পোস্ট লিখুন</h3>
+        <div class="form-group">
+          <input type="text" id="post-title" placeholder="পোস্টের শিরোনাম (Title)..." />
+        </div>
+        <div class="form-group">
+          <select id="post-category">
+            <option value="Tech & Coding">Tech & Coding</option>
+            <option value="Problem Solving">Problem Solving</option>
+            <option value="University Life">University Life</option>
+            <option value="Music & Chess">Music & Chess</option>
+            <option value="Thoughts">Thoughts</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <textarea id="post-content" placeholder="আপনার পুরো লেখাটি এখানে লিখুন..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="publishPost()">Publish Post</button>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterCategory('All', this)">All</button>
+        <button class="filter-btn" onclick="filterCategory('Tech & Coding', this)">Tech & Coding</button>
+        <button class="filter-btn" onclick="filterCategory('Problem Solving', this)">Problem Solving</button>
+        <button class="filter-btn" onclick="filterCategory('University Life', this)">University Life</button>
+        <button class="filter-btn" onclick="filterCategory('Music & Chess', this)">Music & Chess</button>
+        <button class="filter-btn" onclick="filterCategory('Thoughts', this)">Thoughts</button>
+      </div>
+
+      <!-- Posts Grid -->
+      <div id="posts-grid" class="posts-grid">
+        <p style="color: var(--muted);">পোস্ট লোড হচ্ছে...</p>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-card">
+      <h2>Get In Touch</h2>
+      <p>কোডিং প্রজেক্ট, দাবা খেলা, মিউজিক অথবা যেকোনো আলোচনায় যুক্ত হতে চাইলে সরাসরি ইমেইল করুন:</p>
+      <div class="email-pill">
+        <span>&#9993; tanziruu@gmail.com</span>
+        <button class="btn" onclick="copyEmail()">Copy</button>
+        <a href="mailto:tanziruu@gmail.com" class="btn btn-primary">Send Email</a>
+      </div>
+      <p id="copy-status" style="color: var(--accent-3); font-size: 0.85rem; margin-top: 10px; margin-bottom: 0;"></p>
+    </section>
+  </main>
+
+  <!-- Read Full Post Modal -->
+  <div id="read-modal" class="modal" onclick="if(event.target===this) closeModal('read-modal')">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeModal('read-modal')">&times;</button>
+      <span id="modal-cat" class="badge"></span>
+      <h2 id="modal-title"></h2>
+      <div id="modal-date" style="font-size:0.84rem; color:var(--muted); margin-top:4px;"></div>
+      <div id="modal-body" class="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="login-modal" class="modal" onclick="if(event.target===this) closeModal('login-modal')">
+    <div class="modal-box" style="max-width: 400px;">
+      <button class="close-btn" onclick="closeModal('login-modal')">&times;</button>
+      <h3 style="margin-bottom: 16px;">Admin Login</h3>
+      <div class="form-group">
+        <input type="email" id="login-email" placeholder="আপনার অ্যাডমিন ইমেইল" />
+      </div>
+      <div class="form-group">
+        <input type="password" id="login-pass" placeholder="পাসওয়ার্ড" />
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="login()">Login</button>
+      <p id="login-msg" style="color:#fb7185; font-size:0.85rem; margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2026 Tanziruu &bull; Built with 3D WebGL & Secured by Supabase.
+  </footer>
+
+  <script>
+    // 1. Supabase Initialization
+    const SUPABASE_URL = 'https://nelaejmeymfpgkphkjnt.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_gbiIHoDPwfu_yy-5AECNjg_gIrsnjKV';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let allPosts = [];
+    let activeCategory = 'All';
+
+    // 2. Auth Logic
+    async function checkAuth() {
+      const { data: { session } } = await db.auth.getSession();
+      currentUser = session ? session.user : null;
+      updateAuthUI();
+      loadPosts();
+    }
+
+    function updateAuthUI() {
+      document.getElementById('admin-panel').style.display = currentUser ? 'block' : 'none';
+      document.getElementById('auth-btn').style.display = currentUser ? 'none' : 'inline-flex';
+      document.getElementById('logout-btn').style.display = currentUser ? 'inline-flex' : 'none';
+    }
+
+    async function login() {
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-pass').value;
+      const msg = document.getElementById('login-msg');
+      msg.textContent = 'লগইন হচ্ছে...';
+
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.textContent = 'ভুল ইমেইল বা পাসওয়ার্ড!';
+      } else {
+        currentUser = data.user;
+        msg.textContent = '';
+        closeModal('login-modal');
+        updateAuthUI();
+        renderPosts();
+      }
+    }
+
+    async function logout() {
+      await db.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      renderPosts();
+    }
+
+    // 3. Posts Management
+    async function loadPosts() {
+      const grid = document.getElementById('posts-grid');
+      const { data, error } = await db
+        .from('posts')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        grid.innerHTML = `<p style="color:#fb7185;">ডাটা লোড করতে সমস্যা হয়েছে: ${error.message}</p>`;
+        return;
+      }
+      allPosts = data || [];
+      renderPosts();
+    }
+
+    function filterCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPosts();
+    }
+
+    function renderPosts() {
+      const grid = document.getElementById('posts-grid');
+      const filtered = activeCategory === 'All'
+        ? allPosts
+        : allPosts.filter(p => (p.category || 'Tech & Coding') === activeCategory);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="color:var(--muted);">এই ক্যাটাগরিতে এখনো কোনো পোস্ট নেই। উপরে Admin বাটনে লগইন করে প্রথম পোস্ট লিখুন!</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(post => {
+        const realIdx = allPosts.findIndex(item => item.id === post.id);
+        const date = new Date(post.created_at).toLocaleDateString('bn-BD', {
+          year: 'numeric', month: 'short', day: 'numeric'
+        });
+        const delBtn = currentUser
+          ? `<button class="btn btn-danger" onclick="deletePost(${post.id})">Delete</button>`
+          : '';
+        return `
+          <article class="post-card">
+            <div>
+              <span class="badge">${escapeHtml(post.category || 'Tech & Coding')}</span>
+              <h3>${escapeHtml(post.title)}</h3>
+              <p class="post-excerpt">${escapeHtml(post.content)}</p>
+            </div>
+            <div class="post-footer">
+              <span>${date}</span>
+              <div style="display:flex; gap:10px; align-items:center;">
+                ${delBtn}
+                <span class="read-link" onclick="openPost(${realIdx})">পড়ুন &rarr;</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function publishPost() {
+      const title = document.getElementById('post-title').value.trim();
+      const category = document.getElementById('post-category').value;
+      const content = document.getElementById('post-content').value.trim();
+
+      if (!title || !content) return alert('শিরোনাম এবং লেখা দুটিই দিন!');
+
+      const { error } = await db.from('posts').insert([{ title, category, content }]);
+      if (error) {
+        alert('পোস্ট সেভ হয়নি: ' + error.message);
+      } else {
+        document.getElementById('post-title').value = '';
+        document.getElementById('post-content').value = '';
+        loadPosts();
+      }
+    }
+
+    async function deletePost(id) {
+      if (!confirm('আপনি কি নিশ্চিত এই পোস্টটি ডিলিট করতে চান?')) return;
+      const { error } = await db.from('posts').delete().eq('id', id);
+      if (!error) loadPosts();
+    }
+
+    function openPost(idx) {
+      const p = allPosts[idx];
+      document.getElementById('modal-cat').textContent = p.category || 'Tech & Coding';
+      document.getElementById('modal-title').textContent = p.title;
+      document.getElementById('modal-date').textContent = new Date(p.created_at).toLocaleDateString('bn-BD', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+      document.getElementById('modal-body').textContent = p.content;
+      document.getElementById('read-modal').style.display = 'flex';
+    }
+
+    function copyEmail() {
+      navigator.clipboard.writeText('tanziruu@gmail.com');
+      const status = document.getElementById('copy-status');
+      status.textContent = 'ইমেইল কপি হয়েছে: tanziruu@gmail.com';
+      setTimeout(() => status.textContent = '', 3000);
+    }
+
+    function openLoginModal() { document.getElementById('login-modal').style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    checkAuth();
+
+    // 4. Interactive 3D Background (Three.js)
+    const canvas = document.getElementById('bg-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 28;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const geometry = new THREE.IcosahedronGeometry(9, 1);
+    const material = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.14
+    });
+    const polyShape = new THREE.Mesh(geometry, material);
+    scene.add(polyShape);
+
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 750;
+    const posArray = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount * 3; i++) {
+      posArray[i] = (Math.random() - 0.5) * 95;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const starMat = new THREE.PointsMaterial({ size: 0.16, color: 0x818cf8, transparent: true, opacity: 0.75 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', e => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 0.6;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      polyShape.rotation.x += 0.0022;
+      polyShape.rotation.y += 0.0032;
+      stars.rotation.y -= 0.0008;
+      camera.position.x += (mouseX * 8 - camera.position.x) * 0.04;
+      camera.position.y += (-mouseY * 8 - camera.position.y) * 0.04;
+      camera.lookAt(scene.position);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
